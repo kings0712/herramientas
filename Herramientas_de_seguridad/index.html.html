@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguridad Informática: Kerberos y Sentinel</title>
+    <style>
+        :root {
+            --primary: #6a5acd;
+            --secondary: #9370db;
+            --accent: #8a2be2;
+            --text-light: #e6e6fa;
+            --text-dark: #4b0082;
+            --background-dark: #1e1a2f;
+            --background-mid: #2d2640;
+            --card-bg: #3a3254;
+            --highlight: #b39ddb;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, var(--background-dark), var(--background-mid));
+            color: var(--text-light);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="%236a5acd"/><path d="M0 0l40 40M40 0L0 40" stroke="%239370db" stroke-width="2"/></svg>');
+            opacity: 0.1;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .intro-image, .kerberos-image, .sentinel-image, .conclusion-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(45deg, var(--background-mid), var(--card-bg));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            border: 2px dashed var(--secondary);
+            color: var(--secondary);
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            overflow: hidden; /* Evita que la imagen se salga */
+        }
+        
+        .intro-image img, .kerberos-image img, .sentinel-image img, .conclusion-image img {
+            max-width: 100%;
+            max-height: 280px;
+            width: auto;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+            object-fit: contain;
+            background: var(--background-mid);
+        }
+
+        .intro-image:hover, .kerberos-image:hover, .sentinel-image:hover, .conclusion-image:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.2);
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .pros, .cons {
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .pros {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .cons {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+        
+        .example-box {
+            background: rgba(138, 43, 226, 0.15);
+            padding: 15px;
+            border-left: 4px solid var(--accent);
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .author {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            color: white;
+            border-radius: 15px;
+            margin-top: 30px;
+            font-size: 1.3em;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .author::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(45deg);
+        }
+        
+        p, ul, li {
+            color: var(--text-light);
+            opacity: 0.9;
+        }
+        
+        ul {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2em;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Seguridad Informática Avanzada</h1>
+            <p class="subtitle">Kerberos y Microsoft Sentinel - Pilares de la Seguridad Digital</p>
+        </header>
+
+        <div class="section">
+            <h2>🔍 Introducción</h2>
+            <div class="intro-image">
+                <img src="imagenes/intro_image.jpg" alt="Diagrama de seguridad informática" loading="lazy">
+            </div>
+            <p>En el panorama actual de la ciberseguridad, la autenticación robusta y la detección de amenazas en tiempo real son fundamentales para proteger los activos digitales de las organizaciones. Dos herramientas sobresalen por su eficacia y adopción global: <strong>Kerberos</strong>, el protocolo de autenticación por excelencia, y <strong>Microsoft Sentinel</strong>, la plataforma de seguridad basada en la nube que revoluciona la detección de amenazas. Este blog explora su historia, funcionamiento, ventajas y aplicaciones prácticas.</p>
+        </div>
+
+        <div class="section">
+            <h2>🔐 Kerberos: El Protocolo de Autenticación de Confianza</h2>
+            <div class="kerberos-image">
+                <img src="imagenes/kerberos_image.jpg" alt="Diagrama de autenticación Kerberos" loading="lazy">
+            </div>
+            
+            <h3>¿Qué es Kerberos?</h3>
+            <p>Kerberos es un protocolo de autenticación de red que permite a los dispositivos comunicarse de forma segura a través de una red no segura. Utiliza criptografía de clave simétrica y tickets para verificar la identidad de los usuarios y servicios.</p>
+
+            <h3>Origen y Surgimiento</h3>
+            <p>Desarrollado en 1983 por MIT como parte del proyecto Athena, Kerberos tomó su nombre del perro de tres cabezas de la mitología griega que vigilaba la entrada al Hades. Fue concebido para resolver el problema de autenticación en entornos de red distribuidos, donde la confianza era escasa.</p>
+
+            <h3>¿Para qué funciona?</h3>
+            <p>Principalmente para autenticar usuarios y servicios en una red de manera segura, evitando que credenciales como contraseñas se envíen en texto plano. Es ampliamente utilizado en sistemas operativos como Windows (Active Directory) y Unix/Linux.</p>
+
+            <h3>Ventajas y Desventajas</h3>
+            <div class="comparison">
+                <div class="pros">
+                    <h4>✅ Ventajas</h4>
+                    <ul>
+                        <li>Autenticación fuerte basada en tickets</li>
+                        <li>Protección contra ataques de repetición (replay)</li>
+                        <li>Integración profunda con sistemas empresariales</li>
+                        <li>Uso eficiente de recursos una vez implementado</li>
+                    </ul>
+                </div>
+                <div class="cons">
+                    <h4>❌ Desventajas</h4>
+                    <ul>
+                        <li>Dependencia crítica del servidor de autenticación (SPOF)</li>
+                        <li>Requiere sincronización precisa de relojes</li>
+                        <li>Complejidad en la administración de claves</li>
+                        <li>No protege el contenido de las comunicaciones (solo autenticación)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Aplicaciones Prácticas y Ejemplos</h3>
+            <div class="example-box">
+                <p><strong>Ejemplo:</strong> En una empresa con Active Directory, cuando un usuario inicia sesión, Kerberos emite un ticket que le permite acceder a recursos como servidores de archivos o impresoras sin necesidad de volver a introducir su contraseña.</p>
+            </div>
+            <p>Otras aplicaciones incluyen autenticación en servicios web (HTTP Negotiate), bases de datos (como Hadoop/Cloudera) y sistemas de almacenamiento distribuido.</p>
+        </div>
+
+        <div class="section">
+            <h2>👁️ Microsoft Sentinel: La Inteligencia de Seguridad en la Nube</h2>
+            <div class="sentinel-image">
+                <img src="imagenes/sentinel_image.jpg" alt="Panel de control de Microsoft Sentinel" loading="lazy">
+            </div>
+            
+            <h3>¿Qué es Microsoft Sentinel?</h3>
+            <p>Microsoft Sentinel es una solución de seguridad basada en la nube que utiliza inteligencia artificial y machine learning para recopilar datos, detectar amenazas, investigar incidentes y automatizar respuestas.</p>
+
+            <h3>Origen y Surgimiento</h3>
+            <p>Lanzado en 2019, Sentinel nació como una evolución de Azure Security Center, con el objetivo de ofrecer una plataforma SIEM (Security Information and Event Management) y SOAR (Security Orchestration, Automation and Response) nativa de la nube, flexible y sin límites de ingesta de datos.</p>
+
+            <h3>¿Para qué funciona?</h3>
+            <p>Sentinel permite a los equipos de seguridad recopilar datos de millones de dispositivos, aplicaciones y servicios; detectar amenazas avanzadas; investigar incidentes de forma visual; y automatizar respuestas para mitigar riesgos rápidamente.</p>
+
+            <h3>Ventajas y Desventajas</h3>
+            <div class="comparison">
+                <div class="pros">
+                    <h4>✅ Ventajas</h4>
+                    <ul>
+                        <li>Escalabilidad ilimitada en la nube</li>
+                        <li>Conectores predefinidos para cientos de servicios</li>
+                        <li>Automatización mediante playbooks (Azure Logic Apps)</li>
+                        <li>Integración nativa con el ecosistema Microsoft</li>
+                    </ul>
+                </div>
+                <div class="cons">
+                    <h4>❌ Desventajas</h4>
+                    <ul>
+                        <li>Curva de aprendizaje pronunciada</li>
+                        <li>Costos pueden aumentar con la ingesta de datos</li>
+                        <li>Menor control en comparación con SIEMs locales</li>
+                        <li>Dependencia del ecosistema Microsoft</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Aplicaciones Prácticas y Ejemplos</h3>
+            <div class="example-box">
+                <p><strong>Ejemplo:</strong> Sentinel puede detectar un intento de inicio de sesión fallido repetido desde una IP desconocida, correlacionarlo con otros eventos, y automáticamente bloquear la IP y notificar al equipo de seguridad.</p>
+            </div>
+            <p>Otras aplicaciones incluyen detección de APTs, análisis de logs en tiempo real, cumplimiento normativo y automatización de tareas de respuesta a incidentes.</p>
+        </div>
+
+        <div class="section">
+            <h2>💡 Conclusión</h2>
+            <div class="conclusion-image">
+                <img src="imagenes/conclusion.jpg" alt="Comparación entre Kerberos y Microsoft Sentinel" loading="lazy">
+            </div>
+            <p>Kerberos y Microsoft Sentinel representan dos caras complementarias de la seguridad informática moderna. Mientras Kerberos se enfoca en autenticar de forma segura entidades en una red, Sentinel se especializa en la detección, análisis y respuesta a amenazas en tiempo real. Ambas herramientas son esenciales en arquitecturas de seguridad robustas, donde la autenticación confiable y la visibilidad de amenazas son pilares fundamentales para la defensa digital. La combinación de ambos puede ofrecer una capa adicional de seguridad, integrando autenticación sólida con inteligencia de amenazas.</p>
+        </div>
+
+        <div class="author">
+            <h3>Artículo elaborado por:</h3>
+            <p>Natanael Quiroz</p>
+        </div>
+    </div>
+</body>
+</html>
